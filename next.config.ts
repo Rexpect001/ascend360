@@ -21,6 +21,9 @@ const PUBLIC_UPLOAD_HOST = (() => {
 })();
 
 const nextConfig: NextConfig = {
+  // Branded 404 for unmatched URLs across both root layouts (app/global-not-found.tsx).
+  experimental: { globalNotFound: true },
+
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
