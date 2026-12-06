@@ -1,115 +1,48 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+import { ORG } from "@/lib/site";
+import { getSettings } from "@/lib/settings";
+import { pageMeta } from "@/lib/seo";
+import LegalPage from "@/components/site/LegalPage";
 
-export const metadata: Metadata = {
-  title: "Terms of Service",
-  description: "ascend360's terms of service for using our website and programmes.",
-};
+export const dynamic = "force-dynamic";
+export const metadata = pageMeta({ title: "Terms of use", description: "Terms of use for The AJ Foundation website and programmes.", path: "/terms-of-service" });
 
-export default function TermsOfServicePage() {
+export default async function TermsPage() {
+  const s = await getSettings();
+  const email = s["contact.email"];
   return (
-    <div className="max-w-3xl mx-auto px-4 py-16">
-      <div className="mb-10">
-        <Link href="/" className="text-[#4CAF50] text-sm hover:underline">
-          ← Back to Home
-        </Link>
-        <h1 className="text-3xl font-extrabold text-[#1F4788] mt-4 mb-2">
-          Terms of Service
-        </h1>
-        <p className="text-[#666] text-sm">Last updated: January 2025</p>
-      </div>
-
-      <div className="prose text-[#444]">
-        <h2>1. Acceptance of Terms</h2>
-        <p>
-          By accessing or using the ascend360 website (ascend360.org) or
-          participating in our programmes, you agree to be bound by these Terms
-          of Service. If you do not agree, please do not use our services.
-        </p>
-
-        <h2>2. Description of Services</h2>
-        <p>
-          ascend360 provides free educational content, virtual learning
-          sessions, mentorship connections, and related programme information
-          for Nigerian students. We do not charge participants for access to
-          Xcel360 sessions or mentorship.
-        </p>
-
-        <h2>3. User Conduct</h2>
-        <p>When using our services, you agree not to:</p>
-        <ul>
-          <li>Provide false or misleading information</li>
-          <li>
-            Use our platform for unlawful purposes or to harm others
-          </li>
-          <li>Disrupt or interfere with our services or infrastructure</li>
-          <li>
-            Copy, distribute, or misuse ascend360 content without permission
-          </li>
-          <li>
-            Engage in harassment, discrimination, or abusive behaviour toward
-            other participants or staff
-          </li>
-        </ul>
-
-        <h2>4. Intellectual Property</h2>
-        <p>
-          All content on this website — including text, graphics, logos, and
-          programme materials — is owned by ascend360 or its content
-          contributors and is protected by applicable copyright laws. You may
-          share our content for non-commercial, educational purposes with
-          attribution.
-        </p>
-
-        <h2>5. Disclaimer of Warranties</h2>
-        <p>
-          Our services are provided &ldquo;as is&rdquo; without warranties of any kind,
-          express or implied. We do not guarantee that any student will receive
-          a scholarship or achieve a particular outcome as a result of
-          participating in our programmes.
-        </p>
-
-        <h2>6. Limitation of Liability</h2>
-        <p>
-          To the fullest extent permitted by law, ascend360 shall not be liable
-          for any indirect, incidental, special, or consequential damages
-          arising from your use of our services or participation in our
-          programmes.
-        </p>
-
-        <h2>7. Third-Party Links</h2>
-        <p>
-          Our website may contain links to third-party websites (scholarship
-          portals, partner organisations, etc.). We are not responsible for the
-          content, privacy practices, or accuracy of these external sites.
-        </p>
-
-        <h2>8. Programme Participation</h2>
-        <p>
-          Participation in Xcel360 sessions and mentorship programmes is
-          voluntary. ascend360 reserves the right to remove participants who
-          violate community standards or these Terms.
-        </p>
-
-        <h2>9. Changes to Terms</h2>
-        <p>
-          We may update these Terms from time to time. Continued use of our
-          services after changes constitutes acceptance of the updated Terms.
-        </p>
-
-        <h2>10. Governing Law</h2>
-        <p>
-          These Terms are governed by the laws of the Federal Republic of
-          Nigeria. Any disputes shall be subject to the jurisdiction of
-          Nigerian courts.
-        </p>
-
-        <h2>11. Contact</h2>
-        <p>
-          Questions about these Terms? Contact us at{" "}
-          <a href="mailto:info@ascend360.org">info@ascend360.org</a>.
-        </p>
-      </div>
-    </div>
+    <LegalPage title="Terms of use" updated="December 2026">
+      <h2>1. About these terms</h2>
+      <p>
+        These terms govern your use of this website, operated by the <strong>{ORG.legalName}</strong>, operating as {ORG.brand}.
+        By using the site you agree to them.
+      </p>
+      <h2>2. Our programmes</h2>
+      <p>
+        Xcel360 and our other programmes are offered free of charge to students. Information shared in sessions is for general
+        guidance; we do not guarantee admission to any institution or the award of any scholarship. Participants are expected to
+        treat speakers, mentors and other students with respect. We may remove anyone who behaves inappropriately.
+      </p>
+      <h2>3. Acceptable use</h2>
+      <p>Do not misuse the website — for example by submitting false information, spam, malicious code, or attempting to access areas you are not authorised to use.</p>
+      <h2>4. Donations</h2>
+      <p>
+        Donations are voluntary gifts to the {ORG.legalName} and are processed by Paystack. If you believe a donation was made in
+        error, contact <a href={`mailto:${email}`}>{email}</a> within 14 days and we will review a refund.
+      </p>
+      <h2>5. Content and trademarks</h2>
+      <p>
+        Content on this site belongs to {ORG.brand} or is used with permission. Partner logos are the property of their owners
+        and shown with their permission. You may share our content for non-commercial purposes with attribution.
+      </p>
+      <h2>6. External links</h2>
+      <p>We link to third-party sites (e.g. scholarship providers, X/Twitter). We are not responsible for their content or policies.</p>
+      <h2>7. Liability</h2>
+      <p>The site is provided &ldquo;as is&rdquo;. To the extent permitted by law, we are not liable for loss arising from use of the site or reliance on its content.</p>
+      <h2>8. Governing law</h2>
+      <p>These terms are governed by the laws of the Federal Republic of Nigeria.</p>
+      <h2>9. Contact</h2>
+      <p>Questions? Email <a href={`mailto:${email}`}>{email}</a>. See also our <Link href="/privacy-policy">privacy policy</Link>.</p>
+    </LegalPage>
   );
 }

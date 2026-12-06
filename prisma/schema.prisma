@@ -36,6 +36,7 @@ enum InquiryType {
   PARTNER
   MEDIA
   OTHER
+  MENTOR
 }
 
 model User {
@@ -140,6 +141,11 @@ model ContactSubmission {
   createdAt   DateTime    @default(now()) @map("created_at")
   readStatus  Boolean     @default(false) @map("read_status")
   notes       String?
+  // Added for the AJ Foundation redesign (dedicated application forms)
+  phone        String?
+  organization String?
+  formType     String? @map("form_type") // "contact" | "student" | "volunteer" | "mentor" | "partner"
+  data         Json?   // structured answers from application forms
 
   @@map("contact_submissions")
 }
@@ -205,4 +211,85 @@ model PageView {
   @@index([path])
   @@index([createdAt])
   @@map("page_views")
+}
+
+// ─── AJ Foundation redesign additions ──────────────────────────────────────────
+// All additive. Apply with `npx prisma db push` (no destructive changes).
+
+model XcelSession {
+  id              String   @id @default(uuid())
+  title           String
+  slug            String   @unique
+  description     String?  @db.Text
+  speakers        String?  // free text, e.g. "Jane Doe (Mastercard Scholar), John Doe"
+  startsAt        DateTime @map("starts_at")
+  durationMins    Int      @default(150) @map("duration_mins")
+  platform        String   @default("X (Twitter) Spaces")
+  registrationUrl String?  @map("registration_url")
+  recordingUrl    String?  @map("recording_url")
+  imageUrl        String?  @map("image_url")
+  attendees       Int?     // verified attendance count, if known
+  isPublished     Boolean  @default(true) @map("is_published")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([startsAt])
+  @@map("xcel_sessions")
+}
+
+model Partner {
+  id           String   @id @default(uuid())
+  name         String
+  logoUrl      String?  @map("logo_url")
+  websiteUrl   String?  @map("website_url")
+  kind         String   @default("partner") // "partner" | "funder" | "scholarship" | "media"
+  description  String?
+  displayOrder Int      @default(0) @map("display_order")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("partners")
+}
+
+model Document {
+  id           String   @id @default(uuid())
+  title        String
+  category     String   // "registration" | "governance" | "report" | "financial" | "policy"
+  year         Int?
+  description  String?
+  fileUrl      String   @map("file_url")
+  isPublic     Boolean  @default(true) @map("is_public")
+  displayOrder Int      @default(0) @map("display_order")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("documents")
+}
+
+model Donation {
+  id        String    @id @default(uuid())
+  reference String    @unique
+  provider  String    @default("paystack")
+  amount    Int       // minor units (kobo / cents)
+  currency  String    @default("NGN")
+  email     String
+  name      String?
+  tier      String?
+  message   String?
+  status    String    @default("PENDING") // "PENDING" | "SUCCESS" | "FAILED" | "ABANDONED"
+  createdAt DateTime  @default(now()) @map("created_at")
+  paidAt    DateTime? @map("paid_at")
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("donations")
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String?
+  source    String?  // page the visitor subscribed from
+  status    String   @default("SUBSCRIBED") // "SUBSCRIBED" | "UNSUBSCRIBED"
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("newsletter_subscribers")
 }

@@ -1,116 +1,49 @@
 import { ImageResponse } from "next/og";
 
-export const runtime = "edge";
-export const alt = "ascend360 | Education Access, Poverty Reduction & Climate Action";
+export const alt = "The AJ Foundation — opening doors to global opportunity for young Nigerians";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OGImage() {
+export default function OgImage() {
   return new ImageResponse(
     (
       <div
         style={{
-          background: "#1F4788",
           width: "100%",
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          alignItems: "flex-start",
-          justifyContent: "flex-end",
-          padding: "64px 72px",
-          position: "relative",
-          overflow: "hidden",
+          justifyContent: "space-between",
+          padding: "72px 80px",
+          background: "#0B1F4D",
+          color: "#FFFFFF",
+          fontFamily: "Georgia, serif",
         }}
       >
-        {/* Background circles */}
-        <div
-          style={{
-            position: "absolute",
-            top: -80,
-            right: -80,
-            width: 400,
-            height: 400,
-            borderRadius: "50%",
-            background: "rgba(76,175,80,0.18)",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            bottom: -60,
-            left: 500,
-            width: 300,
-            height: 300,
-            borderRadius: "50%",
-            background: "rgba(255,255,255,0.06)",
-          }}
-        />
-
-        {/* SDG pills */}
-        <div style={{ display: "flex", gap: 12, marginBottom: 32 }}>
-          {["SDG 4", "SDG 1", "SDG 13"].map((sdg) => (
-            <div
-              key={sdg}
-              style={{
-                background: "rgba(76,175,80,0.2)",
-                border: "1px solid rgba(76,175,80,0.5)",
-                color: "#7ED88A",
-                borderRadius: 6,
-                padding: "6px 14px",
-                fontSize: 18,
-                fontWeight: 700,
-                fontFamily: "sans-serif",
-              }}
-            >
-              {sdg}
+        <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+          <div style={{ width: 72, height: 72, borderRadius: 18, background: "#173C8C", display: "flex", alignItems: "flex-end", justifyContent: "center", paddingBottom: 12 }}>
+            <div style={{ width: 44, height: 22, borderTopLeftRadius: 22, borderTopRightRadius: 22, background: "#F5A524" }} />
+          </div>
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <div style={{ fontSize: 40, fontWeight: 700 }}>The AJ Foundation</div>
+            <div style={{ fontSize: 20, color: "#B7CAF0", letterSpacing: 3, textTransform: "uppercase", fontFamily: "sans-serif" }}>
+              Education · Opportunity · Climate
             </div>
-          ))}
+          </div>
         </div>
-
-        {/* Wordmark */}
-        <div
-          style={{
-            fontSize: 80,
-            fontWeight: 800,
-            color: "white",
-            fontFamily: "sans-serif",
-            letterSpacing: "-2px",
-            lineHeight: 1,
-            marginBottom: 20,
-          }}
-        >
-          ascend<span style={{ color: "#4CAF50" }}>360</span>
+        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+          <div style={{ fontSize: 66, lineHeight: 1.08, fontWeight: 700, maxWidth: 980 }}>
+            Talent is everywhere in Nigeria. Opportunity should be too.
+          </div>
+          <div style={{ display: "flex", gap: 14, fontFamily: "sans-serif", fontSize: 24 }}>
+            <div style={{ background: "#C5192D", padding: "8px 16px", borderRadius: 999 }}>SDG 4</div>
+            <div style={{ background: "#E5243B", padding: "8px 16px", borderRadius: 999 }}>SDG 1</div>
+            <div style={{ background: "#3F7E44", padding: "8px 16px", borderRadius: 999 }}>SDG 13</div>
+          </div>
         </div>
-
-        {/* Tagline */}
-        <div
-          style={{
-            fontSize: 26,
-            color: "rgba(255,255,255,0.75)",
-            fontFamily: "sans-serif",
-            fontWeight: 400,
-            lineHeight: 1.4,
-            maxWidth: 700,
-          }}
-        >
-          Education Access · Poverty Reduction · Climate Action
-        </div>
-
-        {/* Domain */}
-        <div
-          style={{
-            position: "absolute",
-            top: 64,
-            right: 72,
-            fontSize: 20,
-            color: "rgba(255,255,255,0.4)",
-            fontFamily: "sans-serif",
-          }}
-        >
-          ascend360.org
-        </div>
+        <div style={{ height: 8, width: 160, background: "#F5A524", borderRadius: 8 }} />
       </div>
     ),
-    { ...size }
+    size
   );
 }

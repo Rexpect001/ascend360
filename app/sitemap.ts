@@ -1,40 +1,44 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://ascend360.org";
+import { SITE_URL, PROGRAMS } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const now = new Date();
+  const page = (path: string, priority: number, changeFrequency: "weekly" | "monthly" | "yearly" = "monthly") => ({
+    url: `${SITE_URL}${path}`,
+    lastModified: now,
+    changeFrequency,
+    priority,
+  });
+
   const staticPages: MetadataRoute.Sitemap = [
-    { url: SITE_URL, lastModified: new Date(), changeFrequency: "weekly", priority: 1.0 },
-    { url: `${SITE_URL}/about`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.9 },
-    { url: `${SITE_URL}/projects`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 },
-    { url: `${SITE_URL}/projects/xcel360`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 },
-    { url: `${SITE_URL}/blog`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.7 },
-    { url: `${SITE_URL}/impact`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.7 },
-    { url: `${SITE_URL}/team`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.6 },
-    { url: `${SITE_URL}/get-involved`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 },
-    { url: `${SITE_URL}/contact`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.5 },
-    { url: `${SITE_URL}/privacy-policy`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.3 },
-    { url: `${SITE_URL}/terms-of-service`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.3 },
+    page("", 1, "weekly"),
+    page("/about", 0.9),
+    page("/programs", 0.9),
+    ...PROGRAMS.map((p) => page(p.href, p.slug === "xcel360" ? 0.9 : 0.7, p.slug === "xcel360" ? "weekly" : "monthly")),
+    page("/impact", 0.8),
+    page("/team", 0.7),
+    page("/get-involved", 0.8),
+    page("/get-involved/student", 0.7),
+    page("/get-involved/volunteer", 0.6),
+    page("/get-involved/mentor", 0.6),
+    page("/partner", 0.8),
+    page("/donate", 0.8),
+    page("/transparency", 0.8),
+    page("/news", 0.7, "weekly"),
+    page("/contact", 0.5),
+    page("/privacy-policy", 0.2, "yearly"),
+    page("/terms-of-service", 0.2, "yearly"),
   ];
 
-  let blogPages: MetadataRoute.Sitemap = [];
+  let posts: MetadataRoute.Sitemap = [];
   try {
-    const posts = await prisma.blogPost.findMany({
-      where: { status: "PUBLISHED" },
-      select: { slug: true, updatedAt: true },
-    });
-    blogPages = posts.map((post) => ({
-      url: `${SITE_URL}/blog/${post.slug}`,
-      lastModified: post.updatedAt,
-      changeFrequency: "monthly" as const,
-      priority: 0.6,
-    }));
+    const rows = await prisma.blogPost.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } });
+    posts = rows.map((p) => ({ url: `${SITE_URL}/news/${p.slug}`, lastModified: p.updatedAt, changeFrequency: "monthly" as const, priority: 0.6 }));
   } catch {
-    // DB not connected during build — skip blog pages
+    /* DB unavailable — static pages only */
   }
-
-  return [...staticPages, ...blogPages];
+  return [...staticPages, ...posts];
 }
