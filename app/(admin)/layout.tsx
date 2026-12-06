@@ -7,8 +7,8 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: {
-    default: "ascend360 Admin Portal",
-    template: "%s | ascend360 Admin",
+    default: "The AJ Foundation — Admin",
+    template: "%s | AJ Foundation Admin",
   },
   robots: { index: false, follow: false },
 };

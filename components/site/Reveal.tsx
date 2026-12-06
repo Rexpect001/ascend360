@@ -23,6 +23,10 @@ export default function Reveal({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Never hide something the visitor can already see.
+    if (el.getBoundingClientRect().top < window.innerHeight) return;
+    el.dataset.reveal = "armed";
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {

@@ -14,7 +14,8 @@ export const getSettings = cache(async (): Promise<Settings> => {
     });
     for (const row of rows) {
       const v = row.value.trim();
-      merged[row.key as SettingKey] = v === "" ? null : v;
+      // Empty = "use the default" (so clearing a field never blanks e.g. the contact email).
+      if (v !== "") merged[row.key as SettingKey] = v;
     }
   } catch (e) {
     console.error("[settings] falling back to defaults:", (e as Error).message);

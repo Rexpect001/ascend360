@@ -90,14 +90,14 @@ export async function sendFormAutoReply(data: { name: string; email: string; for
   const html = layout(
     "We've received your message",
     `<p style="margin-top:0">Hi ${esc(data.name.split(" ")[0])},</p>
-     <p>Thank you — we've received your <strong>${esc(data.formTitle.toLowerCase())}</strong>.</p>
+     <p>Thank you — we've received your <strong>${esc(data.formTitle)}</strong>.</p>
      <p>${esc(data.message)}</p>
      <p>We aim to reply ${esc(data.responseTime)}. In the meantime, you can find upcoming Xcel360 sessions at
        <a href="${SITE_URL}/programs/xcel360" style="color:#173C8C">${SITE_URL.replace(/^https?:\/\//, "")}/programs/xcel360</a>.</p>
      <p>Warm regards,<br/>The ${esc(ORG.short)} team</p>
      <p style="font-size:12px;color:#5B6273">This is an automatic confirmation. To reach us, reply to ${esc(NOTIFY_EMAIL)}.</p>`
   );
-  await send({ to: data.email, subject: `We've received your ${data.formTitle.toLowerCase()} — ${ORG.brand}`, html, type: "auto_reply" });
+  await send({ to: data.email, subject: `We've received your ${data.formTitle} — ${ORG.brand}`, html, type: "auto_reply" });
 }
 
 /* ── Donations ─────────────────────────────────────────────────────────────── */

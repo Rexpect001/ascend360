@@ -78,8 +78,8 @@ export default async function ImpactPage() {
             <Placeholder className="mt-8">Real student success stories with photos, quotes and written consent — add in Admin → Impact Stories.</Placeholder>
           )}
           <Placeholder className="mt-6">
-            Check every published story in Admin → Impact Stories is real and consented. The previous site&apos;s sample story
-            (“Fatima A.”) may still be in the database — unpublish it unless it is verified.
+            Stories appear here only after an admin ticks “Verified &amp; consent confirmed” in Admin → Impact Stories. The previous
+            site&apos;s sample story (“Fatima A.”) is in the database — tick it only if it is real and consented; otherwise delete it.
           </Placeholder>
         </div>
       </section>

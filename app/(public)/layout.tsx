@@ -69,8 +69,6 @@ export default async function PublicLayout({ children }: { children: React.React
   return (
     <html lang="en-NG" className={`${display.variable} ${body.variable}`}>
       <head>
-        {/* Enables scroll-reveal styles only when JS runs (progressive enhancement) */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         <JsonLd data={orgSchema} />
       </head>
       <body className="flex min-h-screen flex-col">

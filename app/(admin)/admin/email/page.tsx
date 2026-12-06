@@ -84,6 +84,15 @@ function ChipInput({ chips, onChange }: { chips: string[]; onChange: (c: string[
 
 // ─── RichTextEditor ───────────────────────────────────────────────────────────
 
+function TB({ onClick, icon, title }: { onClick: () => void; icon: React.ReactNode; title: string }) {
+  return (
+  <button type="button" onMouseDown={(e) => { e.preventDefault(); onClick(); }} title={title}
+    className="p-1.5 rounded hover:bg-gray-100 text-gray-600 transition-colors">
+    {icon}
+  </button>
+);
+}
+
 function RichTextEditor({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const editorRef = useRef<HTMLDivElement>(null);
   const initialized = useRef(false);
@@ -110,12 +119,6 @@ function RichTextEditor({ value, onChange }: { value: string; onChange: (v: stri
     handleInput();
   };
 
-  const TB = ({ onClick, icon, title }: { onClick: () => void; icon: React.ReactNode; title: string }) => (
-    <button type="button" onMouseDown={(e) => { e.preventDefault(); onClick(); }} title={title}
-      className="p-1.5 rounded hover:bg-gray-100 text-gray-600 transition-colors">
-      {icon}
-    </button>
-  );
 
   return (
     <div className="border border-gray-200 rounded-lg overflow-hidden">
@@ -280,7 +283,7 @@ export default function AdminEmailPage() {
             { key: "compose", label: "Compose", icon: <Send className="h-3.5 w-3.5" /> },
             { key: "campaigns", label: "Campaigns", icon: <Mail className="h-3.5 w-3.5" /> },
           ].map((t) => (
-            <button key={t.key} onClick={() => setTab(t.key as any)}
+            <button key={t.key} onClick={() => setTab(t.key as typeof tab)}
               className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors
                 ${tab === t.key ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"}`}>
               {t.icon}{t.label}

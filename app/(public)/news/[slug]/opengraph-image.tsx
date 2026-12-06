@@ -1,5 +1,4 @@
 import { ImageResponse } from "next/og";
-import { prisma } from "@/lib/prisma";
 
 export const runtime = "edge";
 export const alt = "Blog post";

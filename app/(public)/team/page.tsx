@@ -50,7 +50,7 @@ function MemberCard({ m, mismatch }: { m: TeamItem; mismatch?: string[] }) {
         {m.bio ? <p className="mt-3 text-ink-soft">{m.bio}</p> : <Placeholder className="mt-3">Bio for {m.name} — supply exact text; none has been invented.</Placeholder>}
         {mismatch && (
           <Placeholder className="mt-3">
-            This bio mentions {mismatch.join(", ")} — a different team member. Please correct it in Admin → Team.
+            Check this bio: it {mismatch.join("; it ")}. Correct it in Admin → Team.
           </Placeholder>
         )}
         {!m.imageUrl && <Placeholder className="mt-3">Photo of {m.name}.</Placeholder>}

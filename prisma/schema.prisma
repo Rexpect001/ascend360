@@ -126,6 +126,9 @@ model ImpactStory {
   imageUrl     String?   @map("image_url")
   outcome      String?
   isPublished  Boolean   @default(false) @map("is_published")
+  /// Admin has confirmed the story is true and the student (or guardian, if under 18) gave written consent.
+  /// The public site only shows stories where this is true.
+  consentConfirmed Boolean @default(false) @map("consent_confirmed")
   createdAt    DateTime  @default(now()) @map("created_at")
   publishedAt  DateTime? @map("published_at")
 

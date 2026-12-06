@@ -10,8 +10,12 @@ import { NAV } from "@/lib/site";
 export default function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-
-  useEffect(() => setOpen(false), [pathname]);
+  // Close the mobile menu on navigation (derived during render, no effect needed).
+  const [lastPath, setLastPath] = useState(pathname);
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
+    setOpen(false);
+  }
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -27,20 +31,20 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-line/80 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
-      <div className="container-site flex h-[4.5rem] items-center justify-between gap-4">
-        <Link href="/" aria-label="The AJ Foundation — home" className="rounded-md">
+      <div className="container-site flex h-[4.5rem] items-center justify-between gap-2 sm:gap-4">
+        <Link href="/" aria-label="The AJ Foundation — home" className="min-w-0 rounded-md">
           <Logo />
         </Link>
 
         <nav aria-label="Main" className="hidden xl:block">
-          <ul className="flex items-center gap-1">
+          <ul className="flex items-center gap-0.5">
             {NAV.map((item) =>
               "children" in item ? (
                 <li key={item.href} className="group relative">
                   <Link
                     href={item.href}
                     aria-current={isActive(item.href) ? "page" : undefined}
-                    className={`inline-flex items-center gap-1 rounded-full px-3 py-2 text-[0.9375rem] font-medium transition-colors hover:bg-sand-100 ${
+                    className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-2 text-[0.9375rem] font-medium transition-colors hover:bg-sand-100 ${
                       isActive(item.href) ? "text-brand-700" : "text-ink"
                     }`}
                   >
@@ -66,7 +70,7 @@ export default function Header() {
                   <Link
                     href={item.href}
                     aria-current={isActive(item.href) ? "page" : undefined}
-                    className={`rounded-full px-3 py-2 text-[0.9375rem] font-medium transition-colors hover:bg-sand-100 ${
+                    className={`whitespace-nowrap rounded-full px-2.5 py-2 text-[0.9375rem] font-medium transition-colors hover:bg-sand-100 ${
                       isActive(item.href) ? "text-brand-700" : "text-ink"
                     }`}
                   >
@@ -78,12 +82,12 @@ export default function Header() {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-2">
-          <Link href="/partner" className="btn btn-sm btn-outline hidden md:inline-flex">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <Link href="/partner" className="btn btn-sm btn-outline hidden md:inline-flex xl:hidden 2xl:inline-flex whitespace-nowrap">
             Partner with us
           </Link>
           <Link href="/donate" className="btn btn-sm btn-primary">
-            <Heart size={16} aria-hidden="true" /> Donate
+            <Heart size={16} aria-hidden="true" className="hidden sm:block" /> Donate
           </Link>
           <button
             type="button"

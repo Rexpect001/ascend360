@@ -14,6 +14,9 @@ interface Submission {
   createdAt: string;
   readStatus: boolean;
   notes: string | null;
+  phone?: string | null;
+  organization?: string | null;
+  formType?: string | null;
 }
 
 const typeLabels: Record<string, string> = {
@@ -21,6 +24,7 @@ const typeLabels: Record<string, string> = {
   VOLUNTEER: "Volunteer",
   PARTNER: "Partner",
   MEDIA: "Media",
+  MENTOR: "Mentor",
   OTHER: "Other",
 };
 
@@ -29,8 +33,15 @@ const typeColors: Record<string, string> = {
   VOLUNTEER: "bg-purple-100 text-purple-700",
   PARTNER: "bg-green-100 text-green-700",
   MEDIA: "bg-yellow-100 text-yellow-700",
+  MENTOR: "bg-indigo-100 text-indigo-700",
   OTHER: "bg-gray-100 text-gray-600",
 };
+
+/** Prefix cells that a spreadsheet would treat as formulas (CSV injection). */
+function cell(v: string) {
+  const safe = /^[=+@\t\r-]/.test(v) ? `'${v}` : v;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
 
 export default function AdminSubmissionsPage() {
   const [submissions, setSubmissions] = useState<Submission[]>([]);
@@ -79,21 +90,24 @@ export default function AdminSubmissionsPage() {
   }
 
   function exportCSV() {
-    const headers = ["Name", "Email", "Type", "Date", "Read", "Message"];
+    const headers = ["Name", "Email", "Phone", "Organisation", "Form", "Type", "Date", "Read", "Message"];
     const rows = submissions.map((s: Submission) => [
-      s.name,
-      s.email,
+      cell(s.name),
+      cell(s.email),
+      cell(s.phone || ""),
+      cell(s.organization || ""),
+      cell(s.formType || ""),
       s.inquiryType,
       new Date(s.createdAt).toLocaleDateString(),
       s.readStatus ? "Yes" : "No",
-      `"${s.message.replace(/"/g, '""')}"`,
+      cell(s.message),
     ]);
     const csv = [headers, ...rows].map((r: string[]) => r.join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "ascend360-submissions.csv";
+    a.download = "aj-foundation-submissions.csv";
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -228,12 +242,19 @@ export default function AdminSubmissionsPage() {
 
                   {expanded === sub.id && (
                     <div className="px-5 pb-5 border-t border-[#f0f0f0] pt-4">
+                      {(sub.formType || sub.phone || sub.organization) && (
+                        <p className="text-xs text-[#5B6273] mb-3">
+                          {sub.formType && <>Form: <strong className="capitalize">{sub.formType}</strong></>}
+                          {sub.phone && <> · Phone: <a className="underline" href={`tel:${sub.phone}`}>{sub.phone}</a></>}
+                          {sub.organization && <> · Organisation: <strong>{sub.organization}</strong></>}
+                        </p>
+                      )}
                       <p className="text-sm text-[#444] whitespace-pre-wrap leading-relaxed">
                         {sub.message}
                       </p>
                       <div className="flex gap-3 mt-4">
                         <a
-                          href={`mailto:${sub.email}?subject=Re: Your ascend360 enquiry`}
+                          href={`mailto:${sub.email}?subject=Re: Your message to The AJ Foundation`}
                           className="text-xs font-semibold text-[#4CAF50] border border-[#4CAF50] rounded px-3 py-1.5 hover:bg-[#4CAF50] hover:text-white transition-colors"
                         >
                           Reply via Email

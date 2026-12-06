@@ -12,22 +12,26 @@ const MIN_FILL_MS = 2500; // humans don't complete a form in under ~2.5s
 
 function fieldSchema(f: FormField): z.ZodTypeAny {
   if (f.type === "checkboxes") {
-    const arr = z.array(z.enum(f.options as unknown as [string, ...string[]])).max(f.options!.length);
+    const arr = z
+      .array(z.enum(f.options as unknown as [string, ...string[]]), { message: "Please choose at least one option." })
+      .max(f.options!.length);
     return f.required ? arr.min(1, "Please choose at least one option.") : arr.default([]);
   }
   if (f.type === "consent") {
     return f.required ? z.literal(true, { message: "Please tick this box to continue." }) : z.boolean().default(false);
   }
-  let s = z.string().trim().max(f.maxLength ?? 500, `Please keep this under ${f.maxLength ?? 500} characters.`);
+  let s = z.string({ error: "This field is required." }).trim().max(f.maxLength ?? 500, `Please keep this under ${f.maxLength ?? 500} characters.`);
   if (f.type === "select") {
     const opts = f.options as unknown as [string, ...string[]];
     return f.required ? z.enum(opts, { message: "Please choose an option." }) : z.union([z.enum(opts), z.literal("")]).default("");
   }
   if (f.required) s = s.min(1, "This field is required.");
-  if (f.type === "email") return s.pipe(z.email("Please enter a valid email address."));
-  if (f.type === "url") return f.required ? s.pipe(z.url("Please enter a valid link.")) : z.union([z.literal(""), s.pipe(z.url("Please enter a valid link."))]);
-  if (f.type === "tel") return f.required ? s.regex(/^[+\d][\d\s()-]{6,}$/, "Please enter a valid phone number.") : z.union([z.literal(""), s.regex(/^[+\d][\d\s()-]{6,}$/, "Please enter a valid phone number.")]);
-  return s;
+  let schema: z.ZodTypeAny = s;
+  if (f.type === "email") schema = s.pipe(z.email("Please enter a valid email address."));
+  if (f.type === "url") schema = f.required ? s.pipe(z.url("Please enter a valid link.")) : z.union([z.literal(""), s.pipe(z.url("Please enter a valid link."))]);
+  if (f.type === "tel") schema = f.required ? s.regex(/^[+\d][\d\s()-]{6,}$/, "Please enter a valid phone number.") : z.union([z.literal(""), s.regex(/^[+\d][\d\s()-]{6,}$/, "Please enter a valid phone number.")]);
+  // Optional fields may be omitted entirely.
+  return f.required ? schema : schema.optional().default("");
 }
 
 function display(v: unknown): string {
@@ -120,8 +124,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const settings = await getSettings();
   // Send emails without blocking the response for too long
   await Promise.allSettled([
-    sendFormNotification({ formTitle: def.title, name, email, answers, submissionId }),
-    sendFormAutoReply({ name, email, formTitle: def.title, message: def.success, responseTime: settings["contact.responseTime"] ?? "soon" }),
+    sendFormNotification({ formTitle: def.noun.charAt(0).toUpperCase() + def.noun.slice(1), name, email, answers, submissionId }),
+    sendFormAutoReply({ name, email, formTitle: def.noun, message: def.success, responseTime: settings["contact.responseTime"] ?? "soon" }),
   ]);
 
   return NextResponse.json({ success: true, id: submissionId });

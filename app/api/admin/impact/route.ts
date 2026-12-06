@@ -26,17 +26,21 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid data", details: parsed.error.flatten() }, { status: 400 });
     }
 
-    const story = await prisma.impactStory.create({
-      data: {
-        studentName: parsed.data.studentName,
-        storyTitle: parsed.data.storyTitle,
-        storyContent: parsed.data.storyContent,
-        imageUrl: parsed.data.imageUrl || null,
-        outcome: parsed.data.outcome || null,
-        isPublished: parsed.data.isPublished,
-        publishedAt: parsed.data.isPublished ? new Date() : null,
-      },
-    });
+    const base = {
+      studentName: parsed.data.studentName,
+      storyTitle: parsed.data.storyTitle,
+      storyContent: parsed.data.storyContent,
+      imageUrl: parsed.data.imageUrl || null,
+      outcome: parsed.data.outcome || null,
+      isPublished: parsed.data.isPublished,
+      publishedAt: parsed.data.isPublished ? new Date() : null,
+    };
+    let story;
+    try {
+      story = await prisma.impactStory.create({ data: { ...base, consentConfirmed: body.consentConfirmed === true } });
+    } catch {
+      story = await prisma.impactStory.create({ data: base }); // column not pushed yet
+    }
 
     return NextResponse.json({ success: true, data: story }, { status: 201 });
   } catch {

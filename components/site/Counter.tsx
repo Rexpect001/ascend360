@@ -22,7 +22,8 @@ export default function Counter({ value, suffix = "", className }: { value: numb
         const start = performance.now();
         const dur = 1400;
         const tick = (now: number) => {
-          const p = Math.min((now - start) / dur, 1);
+          // rAF timestamps can precede `start`; clamp so we never show negatives.
+          const p = Math.min(Math.max((now - start) / dur, 0), 1);
           setDisplay(Math.round((1 - Math.pow(1 - p, 3)) * value));
           if (p < 1) raf = requestAnimationFrame(tick);
         };

@@ -12,9 +12,13 @@ export default function Countdown({ to, onDark = false }: { to: string; onDark?:
   const target = new Date(to).getTime();
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
-    setNow(Date.now());
+    // First tick runs async so server and client markup match (no clock on the server).
+    const first = setTimeout(() => setNow(Date.now()), 0);
     const t = setInterval(() => setNow(Date.now()), 60_000);
-    return () => clearInterval(t);
+    return () => {
+      clearTimeout(first);
+      clearInterval(t);
+    };
   }, []);
   if (now === null) return null;
   const diff = target - now;

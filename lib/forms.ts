@@ -31,6 +31,8 @@ export type FormType = "student" | "volunteer" | "mentor" | "partner" | "contact
 export type FormDef = {
   type: FormType;
   title: string;
+  /** Used in emails: "We've received your {noun}" */
+  noun: string;
   submitLabel: string;
   /** Maps to the InquiryType enum on contact_submissions */
   inquiryType: "STUDENT" | "VOLUNTEER" | "MENTOR" | "PARTNER" | "MEDIA" | "OTHER";
@@ -62,6 +64,7 @@ export const FORMS: Record<FormType, FormDef> = {
   student: {
     type: "student",
     title: "Register for Xcel360",
+    noun: "Xcel360 registration",
     submitLabel: "Register",
     inquiryType: "STUDENT",
     success:
@@ -102,6 +105,7 @@ export const FORMS: Record<FormType, FormDef> = {
   volunteer: {
     type: "volunteer",
     title: "Volunteer application",
+    noun: "volunteer application",
     submitLabel: "Send application",
     inquiryType: "VOLUNTEER",
     success: "Thank you for offering your time! Our team will review your application and get back to you.",
@@ -127,6 +131,7 @@ export const FORMS: Record<FormType, FormDef> = {
   mentor: {
     type: "mentor",
     title: "Mentor application",
+    noun: "mentor application",
     submitLabel: "Apply to mentor",
     inquiryType: "MENTOR",
     success: "Thank you! We'll review your application and arrange a short introductory call.",
@@ -166,6 +171,7 @@ export const FORMS: Record<FormType, FormDef> = {
   partner: {
     type: "partner",
     title: "Partnership enquiry",
+    noun: "partnership enquiry",
     submitLabel: "Send enquiry",
     inquiryType: "PARTNER",
     success: "Thank you for your interest in partnering with us. A member of our partnerships team will be in touch.",
@@ -205,6 +211,7 @@ export const FORMS: Record<FormType, FormDef> = {
   contact: {
     type: "contact",
     title: "Send us a message",
+    noun: "message",
     submitLabel: "Send message",
     inquiryType: "OTHER",
     success: "Thanks for getting in touch — we've received your message.",

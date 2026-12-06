@@ -2,7 +2,7 @@
  * Interim wordmark for The AJ Foundation. Replace with the final logo files
  * (SVG preferred) when available — see CONTENT-NEEDED.md.
  */
-export default function Logo({ onDark = false, className = "" }: { onDark?: boolean; className?: string }) {
+export default function Logo({ onDark = false, className = "", tagline = onDark }: { onDark?: boolean; className?: string; tagline?: boolean }) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true" className="shrink-0">
@@ -12,12 +12,12 @@ export default function Logo({ onDark = false, className = "" }: { onDark?: bool
         <path d="M20 9v5M11 12.5l2.6 3.6M29 12.5l-2.6 3.6" stroke={onDark ? "#173C8C" : "#FFFFFF"} strokeWidth="2.4" strokeLinecap="round" />
       </svg>
       <span className="leading-none">
-        <span className={`block font-display text-[1.15rem] font-semibold tracking-tight ${onDark ? "text-white" : "text-ink"}`}>
+        <span className={`block whitespace-nowrap font-display text-[1.05rem] sm:text-[1.15rem] font-semibold tracking-tight ${onDark ? "text-white" : "text-ink"}`}>
           The AJ Foundation
         </span>
-        <span className={`block text-[0.65rem] font-semibold uppercase tracking-[0.14em] mt-1 ${onDark ? "text-brand-200" : "text-muted"}`}>
+        {tagline && <span className={`block text-[0.65rem] font-semibold uppercase tracking-[0.14em] mt-1 ${onDark ? "text-brand-200" : "text-muted"}`}>
           Education · Opportunity · Climate
-        </span>
+        </span>}
       </span>
     </span>
   );

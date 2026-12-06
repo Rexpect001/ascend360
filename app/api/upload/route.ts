@@ -8,8 +8,11 @@ const BUCKET = process.env.S3_BUCKET_NAME || "";
 const REGION = process.env.S3_REGION || "us-east-1";
 const ENDPOINT = process.env.S3_ENDPOINT; // optional — Cloudflare R2 or custom
 
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
-const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const DOC_TYPES = ["application/pdf"];
+const ALLOWED_TYPES = [...IMAGE_TYPES, ...DOC_TYPES];
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_DOC_BYTES = 20 * 1024 * 1024; // 20 MB (annual reports, constitutions)
 
 function isConfigured() {
   return !!(
@@ -49,10 +52,11 @@ export async function POST(request: NextRequest) {
   const { contentType, size, folder = "uploads" } = body;
 
   if (!ALLOWED_TYPES.includes(contentType)) {
-    return NextResponse.json({ error: "Unsupported file type. Use JPEG, PNG, WebP, or GIF." }, { status: 400 });
+    return NextResponse.json({ error: "Unsupported file type. Use JPEG, PNG, WebP, GIF or PDF." }, { status: 400 });
   }
-  if (!size || size > MAX_BYTES) {
-    return NextResponse.json({ error: "File too large (max 5 MB)." }, { status: 400 });
+  const max = DOC_TYPES.includes(contentType) ? MAX_DOC_BYTES : MAX_IMAGE_BYTES;
+  if (!size || size > max) {
+    return NextResponse.json({ error: `File too large (max ${max / 1024 / 1024} MB).` }, { status: 400 });
   }
 
   const ext = contentType.split("/")[1].replace("jpeg", "jpg");
@@ -69,7 +73,12 @@ export async function POST(request: NextRequest) {
 
   const uploadUrl = await getSignedUrl(getS3(), command, { expiresIn: 300 });
 
-  const publicUrl = ENDPOINT
+  // R2's S3 endpoint is not publicly readable: set S3_PUBLIC_URL to the bucket's
+  // public r2.dev URL or custom domain (e.g. https://files.ascend360.org).
+  const publicBase = process.env.S3_PUBLIC_URL?.replace(/\/$/, "");
+  const publicUrl = publicBase
+    ? `${publicBase}/${key}`
+    : ENDPOINT
     ? `${ENDPOINT}/${BUCKET}/${key}`
     : `https://${BUCKET}.s3.${REGION}.amazonaws.com/${key}`;
 

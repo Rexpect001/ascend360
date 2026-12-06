@@ -292,16 +292,17 @@
 }
 
 /* ── Scroll reveal (progressive enhancement) ───────────────────────────────── */
-/* Only hides content when JS is running (html.js set in <head>) and the user
-   has not asked for reduced motion. Without JS everything is visible. */
+/* Content is visible by default (no JS, slow JS, reduced motion). Once JS runs,
+   Reveal marks only elements that are still below the fold as "armed"; they
+   fade in when scrolled into view. Nothing already on screen is ever hidden. */
 @media (prefers-reduced-motion: no-preference) {
-  html.js [data-reveal] {
+  [data-reveal="armed"] {
     opacity: 0;
     transform: translateY(18px);
     transition: opacity 600ms ease, transform 600ms cubic-bezier(.2,.7,.2,1);
     transition-delay: var(--reveal-delay, 0ms);
   }
-  html.js [data-reveal][data-inview="true"] {
+  [data-reveal="armed"][data-inview="true"] {
     opacity: 1;
     transform: none;
   }

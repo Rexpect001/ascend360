@@ -18,18 +18,30 @@ import {
   LogOut,
   ExternalLink,
   Mail,
+  CalendarDays,
+  Handshake,
+  FileArchive,
+  HandCoins,
+  AtSign,
+  ListChecks,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { icon: LayoutDashboard, label: "Dashboard", href: "/admin" },
-  { icon: FileText, label: "Blog Posts", href: "/admin/blog" },
-  { icon: FolderOpen, label: "Projects", href: "/admin/projects" },
-  { icon: Users, label: "Team", href: "/admin/team" },
+  { icon: ListChecks, label: "Launch checklist", href: "/admin/launch" },
+  { icon: FileText, label: "News Posts", href: "/admin/blog" },
+  { icon: CalendarDays, label: "Xcel360 Sessions", href: "/admin/content/sessions" },
   { icon: Heart, label: "Impact Stories", href: "/admin/impact" },
+  { icon: Users, label: "Team", href: "/admin/team" },
+  { icon: Handshake, label: "Partners", href: "/admin/content/partners" },
+  { icon: FileArchive, label: "Documents", href: "/admin/content/documents" },
   { icon: MessageSquare, label: "Submissions", href: "/admin/submissions" },
+  { icon: HandCoins, label: "Donations", href: "/admin/content/donations" },
+  { icon: AtSign, label: "Subscribers", href: "/admin/content/subscribers" },
   { icon: Mail, label: "Email", href: "/admin/email" },
   { icon: BarChart2, label: "Analytics", href: "/admin/analytics" },
+  { icon: FolderOpen, label: "Projects (legacy)", href: "/admin/projects" },
   { icon: UserCog, label: "Users", href: "/admin/users", adminOnly: true },
   { icon: Settings, label: "Settings", href: "/admin/settings" },
 ];
@@ -53,7 +65,7 @@ export default function AdminSidebar({ userRole, userName, userEmail }: AdminSid
   return (
     <aside
       className={cn(
-        "relative flex flex-col bg-[#1F4788] text-white transition-all duration-300 min-h-screen",
+        "relative flex flex-col bg-[#173C8C] text-white transition-all duration-300 min-h-screen",
         collapsed ? "w-16" : "w-64"
       )}
     >
@@ -61,7 +73,7 @@ export default function AdminSidebar({ userRole, userName, userEmail }: AdminSid
       <div className="flex items-center justify-between h-16 px-4 border-b border-blue-600">
         {!collapsed && (
           <Link href="/admin" className="font-bold text-lg">
-            ascend<span className="text-[#4CAF50]">360</span>
+            AJ Foundation
             <span className="text-blue-300 text-xs ml-1">Admin</span>
           </Link>
         )}
@@ -88,7 +100,7 @@ export default function AdminSidebar({ userRole, userName, userEmail }: AdminSid
                 className={cn(
                   "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors",
                   isActive
-                    ? "bg-[#4CAF50] text-white"
+                    ? "bg-[#F5A524] text-[#0B1B3F]"
                     : "text-blue-200 hover:bg-blue-600 hover:text-white"
                 )}
               >

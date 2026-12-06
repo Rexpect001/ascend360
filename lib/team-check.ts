@@ -1,31 +1,42 @@
 import type { TeamItem } from "@/lib/content";
 
+const nameParts = (name: string) =>
+  name
+    .split(/\s+/)
+    .map((p) => p.replace(/[^\p{L}'-]/gu, ""))
+    .filter((p) => p.length >= 3);
+
+// Parts contain only letters, apostrophes and hyphens, so they are regex-safe.
+const mentions = (text: string, word: string) => new RegExp(`(^|[^\\p{L}])${word}([^\\p{L}]|$)`, "iu").test(text);
+
 /**
- * Flags bios that mention a *different* team member's name (the name/bio
- * mismatch reported on the old site). Returns member id → names mentioned.
+ * Consistency checks for team bios (the old site's bios described different
+ * people than their cards). Returns member id → human-readable problems.
  */
 export function findBioMismatches(members: TeamItem[]): Record<string, string[]> {
-  const tokens = members.map((m) => ({
-    id: m.id,
-    parts: m.name
-      .split(/\s+/)
-      .map((p) => p.replace(/[^\p{L}'-]/gu, ""))
-      .filter((p) => p.length >= 3),
-  }));
   const out: Record<string, string[]> = {};
   for (const m of members) {
     if (!m.bio) continue;
-    const own = new Set(tokens.find((t) => t.id === m.id)!.parts.map((p) => p.toLowerCase()));
-    const hits = new Set<string>();
-    for (const other of tokens) {
-      if (other.id === m.id) continue;
-      for (const p of other.parts) {
-        if (own.has(p.toLowerCase())) continue;
-        // `p` contains only letters, apostrophes and hyphens (see above), so it is regex-safe.
-        if (new RegExp(`(^|[^\\p{L}])${p}([^\\p{L}]|$)`, "iu").test(m.bio)) hits.add(p);
+    const problems: string[] = [];
+    const own = nameParts(m.name);
+
+    const others = new Set<string>();
+    for (const o of members) {
+      if (o.id === m.id) continue;
+      for (const p of nameParts(o.name)) {
+        if (own.some((x) => x.toLowerCase() === p.toLowerCase())) continue;
+        if (mentions(m.bio, p)) others.add(p);
       }
     }
-    if (hits.size) out[m.id] = [...hits];
+    if (others.size) problems.push(`mentions ${[...others].join(", ")} — a different team member`);
+
+    if (own.length && !own.some((p) => mentions(m.bio!, p))) {
+      problems.push(`never mentions ${m.name} by name — check it describes this person`);
+    }
+
+    if (/ascend\s*360/i.test(m.bio)) problems.push("still uses the old name “ascend360”");
+
+    if (problems.length) out[m.id] = problems;
   }
   return out;
 }

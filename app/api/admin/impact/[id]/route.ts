@@ -12,18 +12,26 @@ export async function PUT(
   const { id } = await params;
   const body = await request.json();
 
-  const story = await prisma.impactStory.update({
-    where: { id },
-    data: {
-      studentName: body.studentName,
-      storyTitle: body.storyTitle,
-      storyContent: body.storyContent,
-      imageUrl: body.imageUrl || null,
-      outcome: body.outcome || null,
-      isPublished: body.isPublished,
-      publishedAt: body.isPublished ? (body.publishedAt ? new Date(body.publishedAt) : new Date()) : null,
-    },
-  });
+  const base = {
+    studentName: body.studentName,
+    storyTitle: body.storyTitle,
+    storyContent: body.storyContent,
+    imageUrl: body.imageUrl || null,
+    outcome: body.outcome || null,
+    isPublished: body.isPublished,
+    publishedAt: body.isPublished ? (body.publishedAt ? new Date(body.publishedAt) : new Date()) : null,
+  };
+  let story;
+  try {
+    story = await prisma.impactStory.update({
+      where: { id },
+      data: typeof body.consentConfirmed === "boolean" ? { ...base, consentConfirmed: body.consentConfirmed } : base,
+    });
+  } catch (e) {
+    // consent_confirmed column not pushed yet — save the rest.
+    console.error("[impact] update with consent failed, retrying:", (e as Error).message.slice(-200));
+    story = await prisma.impactStory.update({ where: { id }, data: base });
+  }
 
   return NextResponse.json({ success: true, data: story });
 }

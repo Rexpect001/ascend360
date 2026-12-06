@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
   const user = await requireAuth(req);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const db = prisma as any;
+  const db = prisma;
   const { searchParams } = new URL(req.url);
   const view = searchParams.get("view") ?? "log";
 
@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
   if (!subject?.trim()) return NextResponse.json({ error: "Subject is required" }, { status: 400 });
   if (!htmlBody?.trim()) return NextResponse.json({ error: "Body is required" }, { status: 400 });
 
-  const db = prisma as any;
+  const db = prisma;
   const emails = new Set<string>();
 
   // Pull from contact submissions
@@ -107,9 +107,9 @@ export async function POST(req: NextRequest) {
           data: chunk.map((to: string) => ({ to, subject, type: "broadcast", status: "SENT" })),
         });
       }
-    } catch (err: any) {
+    } catch (err) {
       await db.emailLog.createMany({
-        data: chunk.map((to: string) => ({ to, subject, type: "broadcast", status: "FAILED", error: err?.message })),
+        data: chunk.map((to: string) => ({ to, subject, type: "broadcast", status: "FAILED", error: (err as Error)?.message })),
       });
     }
   }

@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import AdminSidebar from "@/components/layout/AdminSidebar";
 import { Plus, Edit, Trash2, ExternalLink, Mail, ToggleLeft, ToggleRight } from "lucide-react";
 import ImageUpload from "@/components/ui/ImageUpload";
+import { findBioMismatches } from "@/lib/team-check";
 
 interface TeamMember {
   id: string;
@@ -139,6 +140,8 @@ export default function AdminTeamPage() {
     );
   }
 
+  const bioIssues = findBioMismatches(members);
+
   const grouped = members.reduce<Record<string, TeamMember[]>>((acc: Record<string, TeamMember[]>, m: TeamMember) => {
     if (!acc[m.roleType]) acc[m.roleType] = [];
     acc[m.roleType].push(m);
@@ -201,6 +204,14 @@ export default function AdminTeamPage() {
                           <p className="text-xs text-[#666] leading-relaxed line-clamp-2 mb-3">
                             {m.bio}
                           </p>
+                        )}
+                        {bioIssues[m.id] && (
+                          <p className="text-xs text-amber-900 bg-amber-50 border border-amber-300 rounded p-2 mb-3">
+                            ⚠ Bio {bioIssues[m.id].join("; ")}.
+                          </p>
+                        )}
+                        {!m.bio && (
+                          <p className="text-xs text-amber-900 bg-amber-50 border border-amber-300 rounded p-2 mb-3">⚠ No bio yet.</p>
                         )}
                         <div className="flex items-center gap-2 justify-between">
                           <div className="flex gap-2">

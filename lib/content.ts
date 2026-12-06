@@ -90,7 +90,9 @@ export const getStories = cache(async (): Promise<StoryItem[]> =>
     "stories",
     () =>
       prisma.impactStory.findMany({
-        where: { isPublished: true },
+        // Only stories an admin has verified with written consent. If the column
+        // does not exist yet (db push pending) this throws and we show none.
+        where: { isPublished: true, consentConfirmed: true },
         orderBy: { publishedAt: "desc" },
         select: { id: true, studentName: true, storyTitle: true, storyContent: true, imageUrl: true, outcome: true },
       }),

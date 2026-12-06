@@ -14,6 +14,7 @@ interface ImpactStory {
   imageUrl: string | null;
   outcome: string | null;
   isPublished: boolean;
+  consentConfirmed?: boolean;
   createdAt: string;
   publishedAt: string | null;
 }
@@ -25,6 +26,7 @@ const defaultForm = {
   imageUrl: "",
   outcome: "",
   isPublished: false,
+  consentConfirmed: false,
 };
 
 export default function AdminImpactPage() {
@@ -65,6 +67,7 @@ export default function AdminImpactPage() {
       imageUrl: s.imageUrl || "",
       outcome: s.outcome || "",
       isPublished: s.isPublished,
+      consentConfirmed: !!s.consentConfirmed,
     });
     setError("");
     setShowModal(true);
@@ -200,6 +203,11 @@ export default function AdminImpactPage() {
                         >
                           {s.isPublished ? "Published" : "Draft"}
                         </span>
+                        {s.isPublished && !s.consentConfirmed && (
+                          <span className="ml-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-700" title="Hidden on the public site until verified">
+                            Not verified — hidden
+                          </span>
+                        )}
                       </td>
                       <td className="px-4 py-4 hidden lg:table-cell">
                         <span className="text-xs text-[#999]">
@@ -297,6 +305,19 @@ export default function AdminImpactPage() {
                 />
                 <span className="text-sm font-medium text-[#333]">
                   Publish immediately
+                </span>
+              </label>
+              <label className="flex items-start gap-2 cursor-pointer rounded border border-amber-300 bg-amber-50 p-3">
+                <input
+                  type="checkbox"
+                  checked={form.consentConfirmed}
+                  onChange={(e) => setForm((f) => ({ ...f, consentConfirmed: e.target.checked }))}
+                  className="mt-0.5 w-4 h-4 accent-[#173C8C]"
+                />
+                <span className="text-sm text-[#333]">
+                  <strong>Verified &amp; consent confirmed.</strong> This story is true, and the student (or a parent/guardian if
+                  under 18) gave written permission to publish their name, words and photo. Stories only appear on the public
+                  site when this is ticked.
                 </span>
               </label>
             </div>

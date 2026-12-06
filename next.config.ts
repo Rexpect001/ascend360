@@ -11,6 +11,15 @@ import type { NextConfig } from "next";
 const PRIMARY_HOST = process.env.PRIMARY_HOST;
 const LEGACY_HOSTS = (process.env.LEGACY_HOSTS || "").split(",").map((h) => h.trim()).filter(Boolean);
 
+// Allow next/image to load uploads from a custom public bucket domain.
+const PUBLIC_UPLOAD_HOST = (() => {
+  try {
+    return process.env.S3_PUBLIC_URL ? new URL(process.env.S3_PUBLIC_URL).hostname : null;
+  } catch {
+    return null;
+  }
+})();
+
 const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
@@ -22,6 +31,7 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "res.cloudinary.com" },
       { protocol: "https", hostname: "upload.wikimedia.org" },
       { protocol: "https", hostname: "**.public.blob.vercel-storage.com" },
+      ...(PUBLIC_UPLOAD_HOST ? [{ protocol: "https" as const, hostname: PUBLIC_UPLOAD_HOST }] : []),
     ],
   },
 

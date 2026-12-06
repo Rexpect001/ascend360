@@ -1,3 +1,5 @@
+> **Note:** for the AJ Foundation redesign, deployment steps are in [docs/DEPLOY.md](docs/DEPLOY.md) and the environment variables in `.env.example`. Where this file disagrees, those files are correct.
+
 # ascend360 — Development & Deployment Guide
 
 ## Quick Start (Local Development)
