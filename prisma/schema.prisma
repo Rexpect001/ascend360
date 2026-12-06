@@ -153,6 +153,48 @@ model SiteConfig {
   @@map("site_config")
 }
 
+enum EmailStatus {
+  SENT
+  FAILED
+}
+
+enum CampaignStatus {
+  DRAFT
+  SENDING
+  COMPLETED
+  FAILED
+}
+
+model EmailLog {
+  id        String      @id @default(uuid())
+  to        String
+  subject   String
+  type      String      // "contact_notification" | "auto_reply" | "broadcast" | "other"
+  status    EmailStatus @default(SENT)
+  error     String?
+  sentAt    DateTime    @default(now()) @map("sent_at")
+
+  @@index([sentAt])
+  @@index([type])
+  @@map("email_logs")
+}
+
+model EmailCampaign {
+  id               String         @id @default(uuid())
+  subject          String
+  htmlBody         String         @map("html_body") @db.Text
+  audience         String         // "submissions" | "manual"
+  recipients       String         @db.Text // JSON array
+  totalCount       Int            @default(0) @map("total_count")
+  sentCount        Int            @default(0) @map("sent_count")
+  dailyLimit       Int            @default(100) @map("daily_limit")
+  status           CampaignStatus @default(DRAFT)
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
+
+  @@map("email_campaigns")
+}
+
 model PageView {
   id        String   @id @default(uuid())
   path      String

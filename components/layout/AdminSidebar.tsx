@@ -17,6 +17,7 @@ import {
   ChevronRight,
   LogOut,
   ExternalLink,
+  Mail,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -27,6 +28,7 @@ const navItems = [
   { icon: Users, label: "Team", href: "/admin/team" },
   { icon: Heart, label: "Impact Stories", href: "/admin/impact" },
   { icon: MessageSquare, label: "Submissions", href: "/admin/submissions" },
+  { icon: Mail, label: "Email", href: "/admin/email" },
   { icon: BarChart2, label: "Analytics", href: "/admin/analytics" },
   { icon: UserCog, label: "Users", href: "/admin/users", adminOnly: true },
   { icon: Settings, label: "Settings", href: "/admin/settings" },
